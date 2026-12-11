@@ -5,14 +5,10 @@
     --texto-secundario: #64748b;
     --borda: #cbd5e1;
     
-    /* Cores Lotofácil / Discretas */
-    --cor-selecionada: #7e22ce;       /* Roxo discreto */
-    --cor-selecionada-hover: #6b21a8;
-    --cor-acerto: #16a34a;            /* Verde para acertos */
-    --cor-primaria: #2563eb;          /* Azul para ação principal */
+    --cor-selecionada: #7e22ce;
+    --cor-acerto: #16a34a;
+    --cor-primaria: #2563eb;
     --cor-primaria-hover: #1d4ed8;
-    --cor-secundaria: #e2e8f0;
-    --cor-secundaria-hover: #cbd5e1;
     --cor-erro: #dc2626;
 }
 
@@ -37,7 +33,7 @@ body {
     max-width: 520px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
 }
 
 header {
@@ -64,7 +60,7 @@ header h1 {
     border: 1px solid #e2e8f0;
 }
 
-/* Grade 5x5 para as 25 dezenas */
+/* Grade 5x5 para as 25 dezenas (somente leitura) */
 .grid-dezenas {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -72,39 +68,30 @@ header h1 {
     margin-bottom: 20px;
 }
 
-.dezena-btn {
+.dezena-item {
     aspect-ratio: 1 / 1;
     border-radius: 12px;
-    border: 2px solid var(--borda);
-    background-color: #ffffff;
-    color: var(--texto-principal);
+    border: 2px solid #e2e8f0;
+    background-color: #f8fafc;
+    color: #94a3b8;
     font-size: 1.35rem;
     font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s ease;
     display: flex;
     align-items: center;
     justify-content: center;
     user-select: none;
+    cursor: default;
 }
 
-.dezena-btn:hover {
-    border-color: var(--cor-selecionada);
-}
-
-/* Estado Selecionado */
-.dezena-btn.selecionada {
+/* Dezenas do jogo fixo */
+.dezena-item.selecionada {
     background-color: var(--cor-selecionada);
     border-color: var(--cor-selecionada);
     color: #ffffff;
 }
 
-.dezena-btn.selecionada:hover {
-    background-color: var(--cor-selecionada-hover);
-}
-
-/* Estado Acertado (após conferir resultado) */
-.dezena-btn.acertada {
+/* Dezenas acertadas */
+.dezena-item.acertada {
     background-color: var(--cor-acerto) !important;
     border-color: var(--cor-acerto) !important;
     color: #ffffff !important;
@@ -112,21 +99,13 @@ header h1 {
     box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35);
 }
 
-/* Botões de Ação */
+/* Botão principal */
 .acoes {
     display: flex;
-    gap: 12px;
-    flex-direction: column;
-}
-
-@media (min-width: 420px) {
-    .acoes {
-        flex-direction: row;
-    }
 }
 
 .btn {
-    flex: 1;
+    width: 100%;
     padding: 14px 16px;
     border: none;
     border-radius: 10px;
@@ -149,15 +128,6 @@ header h1 {
 
 .btn-primario:hover:not(:disabled) {
     background-color: var(--cor-primaria-hover);
-}
-
-.btn-secundario {
-    background-color: var(--cor-secundaria);
-    color: var(--texto-principal);
-}
-
-.btn-secundario:hover:not(:disabled) {
-    background-color: var(--cor-secundaria-hover);
 }
 
 /* Alertas */
@@ -231,7 +201,7 @@ header h1 {
 
 .resumo-conferencia {
     display: grid;
-    grid-template-columns: 1fr 1.4fr;
+    grid-template-columns: 1fr 1.6fr;
     gap: 12px;
 }
 
@@ -244,26 +214,73 @@ header h1 {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    gap: 4px;
 }
 
 .label-destaque {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--texto-secundario);
-    margin-bottom: 4px;
 }
 
 .valor-destaque {
-    font-size: 1.75rem;
+    font-size: 1.85rem;
     color: var(--texto-principal);
 }
 
 .valor-premiacao {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     color: var(--texto-principal);
+}
+
+.subvalor-premio {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--texto-secundario);
 }
 
 .premiado {
     color: var(--cor-acerto) !important;
+}
+
+/* Painel Acumulado */
+.acumulado-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.acumulado-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.valor-acumulado {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--cor-acerto);
+}
+
+.detalhe-acumulado {
+    font-size: 0.85rem;
+    color: var(--texto-secundario);
+}
+
+.btn-link {
+    background: none;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    color: var(--texto-secundario);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-link:hover {
+    background-color: #f1f5f9;
+    color: var(--texto-principal);
 }

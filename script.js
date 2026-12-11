@@ -1,17 +1,12 @@
-// Configurações e constantes do sistema
-const JOGO_INICIAL = [1, 2, 5, 7, 8, 10, 11, 13, 15, 17, 19, 20, 22, 24, 25];
-const MIN_DEZENAS = 15;
-const MAX_DEZENAS = 20;
-const STORAGE_KEY = 'lotofacil_jogo_salvo_v1';
+// Jogo fixo imutável do mês
+const JOGO_FIXO = Object.freeze([1, 2, 5, 7, 8, 10, 11, 13, 15, 17, 19, 20, 22, 24, 25]);
+const STORAGE_ACUMULADO_KEY = 'lotofacil_acumulado_ganhos_v1';
 
 // Estado da aplicação
-let dezenasSelecionadas = [];
 let ultimoResultado = null;
 
 // Elementos do DOM
 const gradeEl = document.getElementById('grade-dezenas');
-const contadorEl = document.getElementById('contador-dezenas');
-const btnRestaurar = document.getElementById('btn-restaurar');
 const btnBuscar = document.getElementById('btn-buscar');
 const alertaEl = document.getElementById('mensagem-alerta');
 const painelResultadoEl = document.getElementById('painel-resultado');
@@ -20,124 +15,65 @@ const infoDataEl = document.getElementById('info-data');
 const listaSorteadasEl = document.getElementById('lista-sorteadas');
 const totalAcertosEl = document.getElementById('total-acertos');
 const faixaPremiacaoEl = document.getElementById('faixa-premiacao');
+const valorPremioEl = document.getElementById('valor-premio');
+const valorAcumuladoEl = document.getElementById('valor-acumulado');
+const qtdConcursosGanhosEl = document.getElementById('qtd-concursos-ganhos');
+const btnZerarAcumulado = document.getElementById('btn-zerar-acumulado');
 
 // Inicialização
 document.addEventListener('DOMContentLoaded', () => {
-    carregarJogoSalvo();
     renderizarGrade();
+    atualizarPainelAcumulado();
     configurarEventos();
 });
-
-// Carrega as dezenas do LocalStorage ou usa o jogo inicial
-function carregarJogoSalvo() {
-    try {
-        const salvo = localStorage.getItem(STORAGE_KEY);
-        if (salvo) {
-            const parsed = JSON.parse(salvo);
-            if (Array.isArray(parsed) && parsed.length >= MIN_DEZENAS && parsed.length <= MAX_DEZENAS) {
-                dezenasSelecionadas = parsed;
-                return;
-            }
-        }
-    } catch (e) {
-        console.warn('Erro ao ler LocalStorage, carregando jogo padrão.', e);
-    }
-    dezenasSelecionadas = [...JOGO_INICIAL];
-    salvarJogo();
-}
-
-// Salva as dezenas atuais no LocalStorage
-function salvarJogo() {
-    dezenasSelecionadas.sort((a, b) => a - b);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(dezenasSelecionadas));
-}
 
 // Formata número com zero à esquerda (ex: 1 -> "01")
 function formatarDezena(num) {
     return String(num).padStart(2, '0');
 }
 
-// Renderiza os botões de 01 a 25 na grade
+// Formata valor financeiro em Reais (BRL)
+function formatarMoeda(valor) {
+    return Number(valor || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    });
+}
+
+// Renderiza a grade das 25 dezenas (bloqueada para alteração)
 function renderizarGrade() {
     gradeEl.innerHTML = '';
 
     for (let i = 1; i <= 25; i++) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'dezena-btn';
-        btn.textContent = formatarDezena(i);
-        btn.dataset.numero = i;
+        const item = document.createElement('div');
+        item.className = 'dezena-item';
+        item.textContent = formatarDezena(i);
 
-        const estaSelecionada = dezenasSelecionadas.includes(i);
-        if (estaSelecionada) {
-            btn.classList.add('selecionada');
+        const fazParteDoJogo = JOGO_FIXO.includes(i);
+        if (fazParteDoJogo) {
+            item.classList.add('selecionada');
         }
 
-        // Se já houver um resultado carregado, destaca os acertos
-        if (ultimoResultado && estaSelecionada && ultimoResultado.dezenas.includes(i)) {
-            btn.classList.add('acertada');
+        if (ultimoResultado && fazParteDoJogo && ultimoResultado.dezenas.includes(i)) {
+            item.classList.add('acertada');
         }
 
-        btn.addEventListener('click', () => alternarDezena(i));
-        gradeEl.appendChild(btn);
-    }
-
-    atualizarContador();
-}
-
-// Seleciona ou desmarca uma dezena respeitando os limites de 15 a 20
-function alternarDezena(numero) {
-    ocultarAlerta();
-    const index = dezenasSelecionadas.indexOf(numero);
-
-    if (index > -1) {
-        // Tentando desmarcar
-        if (dezenasSelecionadas.length <= MIN_DEZENAS) {
-            mostrarAlerta(`O jogo deve ter no mínimo ${MIN_DEZENAS} dezenas.`);
-            return;
-        }
-        dezenasSelecionadas.splice(index, 1);
-    } else {
-        // Tentando marcar
-        if (dezenasSelecionadas.length >= MAX_DEZENAS) {
-            mostrarAlerta(`O limite máximo é de ${MAX_DEZENAS} dezenas por jogo.`);
-            return;
-        }
-        dezenasSelecionadas.push(numero);
-    }
-
-    salvarJogo();
-    renderizarGrade();
-
-    // Atualiza a conferência automaticamente se um resultado já tiver sido buscado
-    if (ultimoResultado) {
-        processarConferencia();
+        gradeEl.appendChild(item);
     }
 }
 
-// Atualiza o texto informativo de quantidade de dezenas
-function atualizarContador() {
-    const qtd = dezenasSelecionadas.length;
-    contadorEl.textContent = `${qtd} dezenas selecionadas (Mín: ${MIN_DEZENAS} | Máx: ${MAX_DEZENAS})`;
-}
-
-// Configura os eventos dos botões principais
 function configurarEventos() {
-    btnRestaurar.addEventListener('click', () => {
-        ocultarAlerta();
-        dezenasSelecionadas = [...JOGO_INICIAL];
-        salvarJogo();
-        renderizarGrade();
+    btnBuscar.addEventListener('click', buscarUltimoResultado);
 
-        if (ultimoResultado) {
-            processarConferencia();
+    btnZerarAcumulado.addEventListener('click', () => {
+        if (confirm('Deseja realmente zerar o histórico de ganhos acumulados?')) {
+            localStorage.removeItem(STORAGE_ACUMULADO_KEY);
+            atualizarPainelAcumulado();
         }
     });
-
-    btnBuscar.addEventListener('click', buscarUltimoResultado);
 }
 
-// Consulta APIs oficiais espelho da Caixa para obter o último resultado real
+// Consulta APIs oficiais espelho da Caixa com rateio de premiação
 async function buscarUltimoResultado() {
     ocultarAlerta();
     btnBuscar.disabled = true;
@@ -150,16 +86,16 @@ async function buscarUltimoResultado() {
         processarConferencia();
     } catch (erro) {
         console.error('Falha na consulta:', erro);
-        mostrarAlerta('Não foi possível obter o resultado oficial no momento. Verifique sua conexão e tente novamente.');
+        mostrarAlerta('Não foi possível obter o resultado oficial no momento. Tente novamente em instantes.');
     } finally {
         btnBuscar.disabled = false;
         btnBuscar.textContent = 'Buscar Último Resultado';
     }
 }
 
-// Tenta a API primária e, se falhar, aciona a fonte secundária oficial da Caixa via proxy
+// Busca os dados oficiais incluindo a tabela de rateio de prêmios
 async function consultarFontesOficiais() {
-    // Fonte 1: API pública espelho dos resultados da Caixa (CORS habilitado)
+    // Fonte 1: API pública espelho dos resultados da Caixa
     try {
         const resp = await fetch('https://loteriascaixa-api.herokuapp.com/api/lotofacil/latest', {
             cache: 'no-store'
@@ -168,9 +104,10 @@ async function consultarFontesOficiais() {
             const json = await resp.json();
             if (json && json.concurso && Array.isArray(json.dezenas)) {
                 return {
-                    concurso: json.concurso,
+                    concurso: Number(json.concurso),
                     data: json.data,
-                    dezenas: json.dezenas.map(Number).sort((a, b) => a - b)
+                    dezenas: json.dezenas.map(Number).sort((a, b) => a - b),
+                    premiacoes: normalizarPremiacoes(json.premiacoes || json.listaRateioPremio)
                 };
             }
         }
@@ -195,13 +132,34 @@ async function consultarFontesOficiais() {
     }
 
     return {
-        concurso: jsonCaixa.numero,
+        concurso: Number(jsonCaixa.numero),
         data: jsonCaixa.dataApuracao,
-        dezenas: jsonCaixa.listaDezenas.map(Number).sort((a, b) => a - b)
+        dezenas: jsonCaixa.listaDezenas.map(Number).sort((a, b) => a - b),
+        premiacoes: normalizarPremiacoes(jsonCaixa.listaRateioPremio)
     };
 }
 
-// Compara o jogo do usuário com o resultado oficial e exibe na tela
+// Mapeia o valor pago por faixa de acertos (15, 14, 13, 12, 11)
+function normalizarPremiacoes(lista) {
+    const mapa = { 15: 0, 14: 0, 13: 0, 12: 0, 11: 0 };
+    if (!Array.isArray(lista)) return mapa;
+
+    lista.forEach(item => {
+        const descricao = String(item.descricao || item.descricaoFaixa || '').toLowerCase();
+        const faixa = Number(item.faixa);
+        const valor = Number(item.valorPremio || 0);
+
+        if (faixa === 1 || descricao.includes('15')) mapa[15] = valor;
+        else if (faixa === 2 || descricao.includes('14')) mapa[14] = valor;
+        else if (faixa === 3 || descricao.includes('13')) mapa[13] = valor;
+        else if (faixa === 4 || descricao.includes('12')) mapa[12] = valor;
+        else if (faixa === 5 || descricao.includes('11')) mapa[11] = valor;
+    });
+
+    return mapa;
+}
+
+// Compara o jogo fixo com o resultado e atualiza premiação + acumulado
 function processarConferencia() {
     if (!ultimoResultado) return;
 
@@ -216,7 +174,7 @@ function processarConferencia() {
         bola.className = 'bola';
         bola.textContent = formatarDezena(num);
 
-        if (dezenasSelecionadas.includes(num)) {
+        if (JOGO_FIXO.includes(num)) {
             bola.classList.add('acerto');
             acertos++;
         }
@@ -226,21 +184,60 @@ function processarConferencia() {
 
     totalAcertosEl.textContent = acertos;
     const textoPremio = obterFaixaPremiacao(acertos);
-    faixaPremiacaoEl.textContent = textoPremio;
+    const valorGanho = acertos >= 11 ? (ultimoResultado.premiacoes[acertos] || 0) : 0;
 
-    // Destaca em verde se houve premiação (11 a 15 pontos)
+    faixaPremiacaoEl.textContent = textoPremio;
+    valorPremioEl.textContent = formatarMoeda(valorGanho);
+
     if (acertos >= 11) {
         totalAcertosEl.classList.add('premiado');
         faixaPremiacaoEl.classList.add('premiado');
+        valorPremioEl.classList.add('premiado');
+
+        // Registra o ganho no acumulado (evitando duplicar o mesmo concurso)
+        registrarGanhoNoAcumulado(ultimoResultado.concurso, valorGanho);
     } else {
         totalAcertosEl.classList.remove('premiado');
         faixaPremiacaoEl.classList.remove('premiado');
+        valorPremioEl.classList.remove('premiado');
     }
 
     painelResultadoEl.classList.remove('oculto');
 }
 
-// Retorna a faixa correspondente conforme as regras da Lotofácil
+// Salva no LocalStorage o histórico de concursos premiados sem duplicidade
+function registrarGanhoNoAcumulado(numeroConcurso, valorGanho) {
+    const historico = obterHistoricoAcumulado();
+    
+    // Só adiciona se esse concurso ainda não foi contabilizado
+    if (!historico[numeroConcurso]) {
+        historico[numeroConcurso] = valorGanho;
+        localStorage.setItem(STORAGE_ACUMULADO_KEY, JSON.stringify(historico));
+        atualizarPainelAcumulado();
+    }
+}
+
+function obterHistoricoAcumulado() {
+    try {
+        const salvo = localStorage.getItem(STORAGE_ACUMULADO_KEY);
+        return salvo ? JSON.parse(salvo) : {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function atualizarPainelAcumulado() {
+    const historico = obterHistoricoAcumulado();
+    const valores = Object.values(historico);
+    const total = valores.reduce((soma, val) => soma + Number(val || 0), 0);
+    const qtd = valores.length;
+
+    valorAcumuladoEl.textContent = formatarMoeda(total);
+    qtdConcursosGanhosEl.textContent = qtd === 1 
+        ? '1 concurso premiado' 
+        : `${qtd} concursos premiados`;
+}
+
 function obterFaixaPremiacao(acertos) {
     switch (acertos) {
         case 15: return '15 acertos (Prêmio Principal)';

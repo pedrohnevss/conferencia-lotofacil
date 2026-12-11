@@ -10,19 +10,16 @@
     <main class="container">
         <header>
             <h1>Conferência Lotofácil</h1>
-            <p class="subtitle" id="contador-dezenas">15 dezenas selecionadas (Mín: 15 | Máx: 20)</p>
+            <p class="subtitle">Jogo fixo do mês (15 dezenas)</p>
         </header>
 
-        <!-- Grade das 25 dezenas -->
+        <!-- Grade das 25 dezenas (bloqueada para edição) -->
         <section class="card">
-            <div id="grade-dezenas" class="grid-dezenas" aria-label="Grade de dezenas da Lotofácil">
-                <!-- Os botões de 01 a 25 serão gerados via JavaScript -->
+            <div id="grade-dezenas" class="grid-dezenas" aria-label="Grade de dezenas fixas da Lotofácil">
+                <!-- Gerado via JavaScript -->
             </div>
 
             <div class="acoes">
-                <button id="btn-restaurar" class="btn btn-secundario" type="button">
-                    Restaurar Jogo Inicial
-                </button>
                 <button id="btn-buscar" class="btn btn-primario" type="button">
                     Buscar Último Resultado
                 </button>
@@ -50,9 +47,22 @@
                 </div>
                 <div class="box-destaque">
                     <span class="label-destaque">Premiação</span>
-                    <strong id="faixa-premiacao" class="valor-premiacao">Não premiado</strong>
+                    <strong id="faixa-premiacao" class="valor-premiacao">Sem premiação</strong>
+                    <span id="valor-premio" class="subvalor-premio">R$ 0,00</span>
                 </div>
             </div>
+        </section>
+
+        <!-- Painel de Acumulado de Ganhos -->
+        <section class="card acumulado-card">
+            <div class="acumulado-info">
+                <span class="label-destaque">Total Acumulado (Ganhos)</span>
+                <strong id="valor-acumulado" class="valor-acumulado">R$ 0,00</strong>
+                <span id="qtd-concursos-ganhos" class="detalhe-acumulado">0 concursos premiados</span>
+            </div>
+            <button id="btn-zerar-acumulado" class="btn-link" type="button">
+                Zerar acumulado
+            </button>
         </section>
     </main>
 
