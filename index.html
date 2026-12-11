@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conferência Lotofácil</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+        <header>
+            <h1>Conferência Lotofácil</h1>
+            <p class="subtitle" id="contador-dezenas">15 dezenas selecionadas (Mín: 15 | Máx: 20)</p>
+        </header>
+
+        <!-- Grade das 25 dezenas -->
+        <section class="card">
+            <div id="grade-dezenas" class="grid-dezenas" aria-label="Grade de dezenas da Lotofácil">
+                <!-- Os botões de 01 a 25 serão gerados via JavaScript -->
+            </div>
+
+            <div class="acoes">
+                <button id="btn-restaurar" class="btn btn-secundario" type="button">
+                    Restaurar Jogo Inicial
+                </button>
+                <button id="btn-buscar" class="btn btn-primario" type="button">
+                    Buscar Último Resultado
+                </button>
+            </div>
+            
+            <p id="mensagem-alerta" class="alerta oculto" role="alert"></p>
+        </section>
+
+        <!-- Área de Resultado e Conferência -->
+        <section id="painel-resultado" class="card resultado-card oculto" aria-live="polite">
+            <div class="resultado-header">
+                <h2 id="info-concurso">Concurso #0000</h2>
+                <span id="info-data" class="data-sorteio">00/00/0000</span>
+            </div>
+
+            <div class="dezenas-sorteadas-container">
+                <p class="label-secao">Dezenas sorteadas:</p>
+                <div id="lista-sorteadas" class="bolas-sorteadas"></div>
+            </div>
+
+            <div class="resumo-conferencia">
+                <div class="box-destaque">
+                    <span class="label-destaque">Acertos</span>
+                    <strong id="total-acertos" class="valor-destaque">0</strong>
+                </div>
+                <div class="box-destaque">
+                    <span class="label-destaque">Premiação</span>
+                    <strong id="faixa-premiacao" class="valor-premiacao">Não premiado</strong>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

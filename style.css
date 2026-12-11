@@ -1,0 +1,269 @@
+:root {
+    --bg-pagina: #f4f6f9;
+    --bg-card: #ffffff;
+    --texto-principal: #1e293b;
+    --texto-secundario: #64748b;
+    --borda: #cbd5e1;
+    
+    /* Cores Lotofácil / Discretas */
+    --cor-selecionada: #7e22ce;       /* Roxo discreto */
+    --cor-selecionada-hover: #6b21a8;
+    --cor-acerto: #16a34a;            /* Verde para acertos */
+    --cor-primaria: #2563eb;          /* Azul para ação principal */
+    --cor-primaria-hover: #1d4ed8;
+    --cor-secundaria: #e2e8f0;
+    --cor-secundaria-hover: #cbd5e1;
+    --cor-erro: #dc2626;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--bg-pagina);
+    color: var(--texto-principal);
+    display: flex;
+    justify-content: center;
+    padding: 20px 16px;
+    min-height: 100vh;
+}
+
+.container {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+header {
+    text-align: center;
+}
+
+header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--texto-principal);
+    margin-bottom: 4px;
+}
+
+.subtitle {
+    font-size: 0.95rem;
+    color: var(--texto-secundario);
+}
+
+.card {
+    background-color: var(--bg-card);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+}
+
+/* Grade 5x5 para as 25 dezenas */
+.grid-dezenas {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.dezena-btn {
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    border: 2px solid var(--borda);
+    background-color: #ffffff;
+    color: var(--texto-principal);
+    font-size: 1.35rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+}
+
+.dezena-btn:hover {
+    border-color: var(--cor-selecionada);
+}
+
+/* Estado Selecionado */
+.dezena-btn.selecionada {
+    background-color: var(--cor-selecionada);
+    border-color: var(--cor-selecionada);
+    color: #ffffff;
+}
+
+.dezena-btn.selecionada:hover {
+    background-color: var(--cor-selecionada-hover);
+}
+
+/* Estado Acertado (após conferir resultado) */
+.dezena-btn.acertada {
+    background-color: var(--cor-acerto) !important;
+    border-color: var(--cor-acerto) !important;
+    color: #ffffff !important;
+    transform: scale(1.04);
+    box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35);
+}
+
+/* Botões de Ação */
+.acoes {
+    display: flex;
+    gap: 12px;
+    flex-direction: column;
+}
+
+@media (min-width: 420px) {
+    .acoes {
+        flex-direction: row;
+    }
+}
+
+.btn {
+    flex: 1;
+    padding: 14px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, opacity 0.2s;
+    text-align: center;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-primario {
+    background-color: var(--cor-primaria);
+    color: #ffffff;
+}
+
+.btn-primario:hover:not(:disabled) {
+    background-color: var(--cor-primaria-hover);
+}
+
+.btn-secundario {
+    background-color: var(--cor-secundaria);
+    color: var(--texto-principal);
+}
+
+.btn-secundario:hover:not(:disabled) {
+    background-color: var(--cor-secundaria-hover);
+}
+
+/* Alertas */
+.alerta {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    text-align: center;
+    background-color: #fef2f2;
+    color: var(--cor-erro);
+    border: 1px solid #fecaca;
+}
+
+.oculto {
+    display: none !important;
+}
+
+/* Painel de Resultados */
+.resultado-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+}
+
+.resultado-header h2 {
+    font-size: 1.25rem;
+    color: var(--texto-principal);
+}
+
+.data-sorteio {
+    font-size: 0.9rem;
+    color: var(--texto-secundario);
+    font-weight: 500;
+}
+
+.label-secao {
+    font-size: 0.9rem;
+    color: var(--texto-secundario);
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.bolas-sorteadas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.bola {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: #e2e8f0;
+    color: var(--texto-principal);
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bola.acerto {
+    background-color: var(--cor-acerto);
+    color: #ffffff;
+}
+
+.resumo-conferencia {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 12px;
+}
+
+.box-destaque {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.label-destaque {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--texto-secundario);
+    margin-bottom: 4px;
+}
+
+.valor-destaque {
+    font-size: 1.75rem;
+    color: var(--texto-principal);
+}
+
+.valor-premiacao {
+    font-size: 1.15rem;
+    color: var(--texto-principal);
+}
+
+.premiado {
+    color: var(--cor-acerto) !important;
+}
