@@ -13,25 +13,47 @@
             <p class="subtitle">Jogo fixo do mês (15 dezenas)</p>
         </header>
 
-        <!-- Painel de Validade / Contagem para Renovação -->
         <section id="painel-validade" class="card validade-card">
             <div class="validade-topo">
                 <span class="label-destaque">Validade do Jogo (até #3875)</span>
-                <span id="badge-status-validade" class="badge-validade">Aguardando...</span>
+                <span id="badge-status-validade" class="badge-validade">Aguardando</span>
             </div>
             <div class="validade-info">
                 <strong id="texto-restantes" class="texto-restantes">Consultando concurso atual...</strong>
-                <span id="subtexto-validade" class="subtexto-validade">Concurso limite: 3875</span>
+                <span id="subtexto-validade" class="subtexto-validade">Válido de #3852 até #3875</span>
             </div>
             <div class="barra-progresso">
                 <div id="barra-preenchimento" class="barra-preenchimento" style="width: 0%;"></div>
             </div>
         </section>
 
-        <!-- Grade das 25 dezenas (bloqueada para edição) -->
         <section class="card">
             <div id="grade-dezenas" class="grid-dezenas" aria-label="Grade de dezenas fixas da Lotofácil">
-                <!-- Gerado via JavaScript -->
+                <div class="dezena-item selecionada" data-num="1">01</div>
+                <div class="dezena-item selecionada" data-num="2">02</div>
+                <div class="dezena-item" data-num="3">03</div>
+                <div class="dezena-item" data-num="4">04</div>
+                <div class="dezena-item selecionada" data-num="5">05</div>
+                <div class="dezena-item" data-num="6">06</div>
+                <div class="dezena-item selecionada" data-num="7">07</div>
+                <div class="dezena-item selecionada" data-num="8">08</div>
+                <div class="dezena-item" data-num="9">09</div>
+                <div class="dezena-item selecionada" data-num="10">10</div>
+                <div class="dezena-item selecionada" data-num="11">11</div>
+                <div class="dezena-item" data-num="12">12</div>
+                <div class="dezena-item selecionada" data-num="13">13</div>
+                <div class="dezena-item" data-num="14">14</div>
+                <div class="dezena-item selecionada" data-num="15">15</div>
+                <div class="dezena-item" data-num="16">16</div>
+                <div class="dezena-item selecionada" data-num="17">17</div>
+                <div class="dezena-item" data-num="18">18</div>
+                <div class="dezena-item selecionada" data-num="19">19</div>
+                <div class="dezena-item selecionada" data-num="20">20</div>
+                <div class="dezena-item" data-num="21">21</div>
+                <div class="dezena-item selecionada" data-num="22">22</div>
+                <div class="dezena-item" data-num="23">23</div>
+                <div class="dezena-item selecionada" data-num="24">24</div>
+                <div class="dezena-item selecionada" data-num="25">25</div>
             </div>
 
             <div class="acoes">
@@ -44,7 +66,6 @@
             <p id="mensagem-alerta" class="alerta oculto" role="alert"></p>
         </section>
 
-        <!-- Área de Resultado e Conferência -->
         <section id="painel-resultado" class="card resultado-card oculto" aria-live="polite">
             <div class="resultado-header">
                 <h2 id="info-concurso">Concurso #0000</h2>
@@ -69,7 +90,6 @@
             </div>
         </section>
 
-        <!-- Painel de Acumulado de Ganhos -->
         <section class="card acumulado-card">
             <div class="acumulado-info">
                 <span class="label-destaque">Total Acumulado (Ganhos)</span>

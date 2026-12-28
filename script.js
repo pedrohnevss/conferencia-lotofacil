@@ -4,18 +4,17 @@ const CONCURSO_INICIO = 3852;
 const CONCURSO_LIMITE = 3875;
 const TOTAL_JOGOS_REFERENCIA = CONCURSO_LIMITE - CONCURSO_INICIO + 1; // 24 jogos
 
-// Opcional: preencha se tiver um Cloudflare Worker publicado; deixe vazio '' para usar só fontes públicas
+// Opcional: informe sua URL do Cloudflare Worker se tiver um publicado
 const WORKER_CAIXA_URL = '';
 
 // Histórico inicial já conferido (3852 a 3864)
 const HISTORICO_INICIAL = Object.freeze({
-    3856: 35 // 13 acertos em 16/12/2026
+    3856: 35
 });
 
 const STORAGE_ACUMULADO_KEY = 'lotofacil_acumulado_ganhos_v1';
 const STORAGE_ULTIMO_RESULTADO_KEY = 'lotofacil_ultimo_resultado_cache_v1';
 
-// Estado da aplicação
 let ultimoResultado = null;
 
 // Elementos do DOM
@@ -34,7 +33,6 @@ const valorAcumuladoEl = document.getElementById('valor-acumulado');
 const qtdConcursosGanhosEl = document.getElementById('qtd-concursos-ganhos');
 const btnZerarAcumulado = document.getElementById('btn-zerar-acumulado');
 
-// Elementos do painel de validade
 const painelValidadeEl = document.getElementById('painel-validade');
 const badgeStatusValidadeEl = document.getElementById('badge-status-validade');
 const textoRestantesEl = document.getElementById('texto-restantes');
@@ -42,10 +40,16 @@ const subtextoValidadeEl = document.getElementById('subtexto-validade');
 const barraPreenchimentoEl = document.getElementById('barra-preenchimento');
 
 document.addEventListener('DOMContentLoaded', () => {
-    carregarCacheLocal();
-    renderizarGrade();
+    atualizarDestaquesGrade();
     atualizarPainelAcumulado();
     configurarEventos();
+
+    try {
+        carregarCacheLocal();
+    } catch (e) {
+        // Ignora cache inválido
+    }
+
     buscarUltimoResultado();
 });
 
@@ -60,38 +64,29 @@ function formatarMoeda(valor) {
     });
 }
 
-function carregarCacheLocal() {
-    try {
-        const cache = localStorage.getItem(STORAGE_ULTIMO_RESULTADO_KEY);
-        if (cache) {
-            ultimoResultado = JSON.parse(cache);
-            renderizarGrade();
-            processarConferencia();
-        }
-    } catch (e) {
-        // Ignora cache inválido
-    }
+function atualizarDestaquesGrade() {
+    if (!gradeEl) return;
+    const itens = gradeEl.querySelectorAll('.dezena-item');
+
+    itens.forEach((item) => {
+        const num = Number(item.dataset.num);
+        const fazParte = JOGO_FIXO.includes(num);
+        const acertou = Boolean(ultimoResultado && fazParte && ultimoResultado.dezenas.includes(num));
+
+        item.classList.toggle('selecionada', fazParte);
+        item.classList.toggle('acertada', acertou);
+    });
 }
 
-function renderizarGrade() {
-    if (!gradeEl) return;
-    gradeEl.innerHTML = '';
+function carregarCacheLocal() {
+    const cache = localStorage.getItem(STORAGE_ULTIMO_RESULTADO_KEY);
+    if (!cache) return;
 
-    for (let i = 1; i <= 25; i++) {
-        const item = document.createElement('div');
-        item.className = 'dezena-item';
-        item.textContent = formatarDezena(i);
-
-        const fazParteDoJogo = JOGO_FIXO.includes(i);
-        if (fazParteDoJogo) {
-            item.classList.add('selecionada');
-        }
-
-        if (ultimoResultado && fazParteDoJogo && ultimoResultado.dezenas.includes(i)) {
-            item.classList.add('acertada');
-        }
-
-        gradeEl.appendChild(item);
+    const parsed = JSON.parse(cache);
+    if (parsed && parsed.concurso && Array.isArray(parsed.dezenas)) {
+        ultimoResultado = parsed;
+        atualizarDestaquesGrade();
+        processarConferencia();
     }
 }
 
@@ -135,7 +130,6 @@ async function consultarFontesOficiais() {
         })());
     }
 
-    // Fonte pública 1: AllOrigins (/get)
     fontes.push((async () => {
         const resp = await fetchComTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(urlCaixa)}&ts=${ts}`, 8000);
         const wrapper = await resp.json();
@@ -143,7 +137,6 @@ async function consultarFontesOficiais() {
         return normalizarCaixa(json, 'AllOrigins');
     })());
 
-    // Fonte pública 2: Espelho Heroku
     fontes.push((async () => {
         const resp = await fetchComTimeout(`https://loteriascaixa-api.herokuapp.com/api/lotofacil/latest?_=${ts}`, 8000);
         const json = await resp.json();
@@ -208,11 +201,163 @@ async function buscarUltimoResultado() {
     ocultarAlerta();
     btnBuscar.disabled = true;
     btnBuscar.textContent = 'Buscando em tempo real...';
-    statusAtualizacaoEl.textContent = 'A consultar fontes públicas...';
+    statusAtualizacaoEl.textContent = 'Consultando fontes públicas...';
 
     try {
         const dados = await consultarFontesOficiais();
         ultimoResultado = dados;
         localStorage.setItem(STORAGE_ULTIMO_RESULTADO_KEY, JSON.stringify(dados));
 
-        renderizarGrade
+        atualizarDestaquesGrade();
+        processarConferencia();
+
+        const agora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        statusAtualizacaoEl.textContent = `Atualizado às ${agora} • Fonte: ${dados.origem}`;
+    } catch (erro) {
+        console.error('Falha na consulta:', erro);
+        mostrarAlerta('Não foi possível obter o resultado oficial agora. Verifique a conexão ou tente novamente.');
+        statusAtualizacaoEl.textContent = ultimoResultado
+            ? `Exibindo último cache salvo (Concurso #${ultimoResultado.concurso}).`
+            : 'Sem resultado em cache no momento.';
+    } finally {
+        btnBuscar.disabled = false;
+        btnBuscar.textContent = 'Atualizar Resultado Agora';
+    }
+}
+
+function atualizarPainelValidade(concursoAtual) {
+    const restantes = CONCURSO_LIMITE - concursoAtual;
+
+    painelValidadeEl.classList.remove('alerta-renovar', 'vencido');
+    badgeStatusValidadeEl.classList.remove('ok', 'atencao', 'expirado');
+    barraPreenchimentoEl.classList.remove('atencao', 'expirado');
+
+    const jogosDisputados = Math.max(0, Math.min(TOTAL_JOGOS_REFERENCIA, concursoAtual - CONCURSO_INICIO + 1));
+    const percentual = Math.round((jogosDisputados / TOTAL_JOGOS_REFERENCIA) * 100);
+    barraPreenchimentoEl.style.width = `${percentual}%`;
+
+    if (restantes > 3) {
+        badgeStatusValidadeEl.textContent = 'Ativo';
+        badgeStatusValidadeEl.classList.add('ok');
+        textoRestantesEl.textContent = `Faltam ${restantes} concursos para renovar`;
+        subtextoValidadeEl.textContent = `Jogo ${jogosDisputados} de ${TOTAL_JOGOS_REFERENCIA} • Válido de #${CONCURSO_INICIO} até #${CONCURSO_LIMITE}`;
+    } else if (restantes > 0) {
+        painelValidadeEl.classList.add('alerta-renovar');
+        badgeStatusValidadeEl.textContent = 'Renovar em breve';
+        badgeStatusValidadeEl.classList.add('atencao');
+        barraPreenchimentoEl.classList.add('atencao');
+        textoRestantesEl.textContent = restantes === 1
+            ? 'Atenção: falta apenas 1 concurso!'
+            : `Atenção: faltam apenas ${restantes} concursos!`;
+        subtextoValidadeEl.textContent = `Jogo ${jogosDisputados} de ${TOTAL_JOGOS_REFERENCIA} • Renovar após #${CONCURSO_LIMITE}`;
+    } else if (restantes === 0) {
+        painelValidadeEl.classList.add('alerta-renovar');
+        badgeStatusValidadeEl.textContent = 'Último Jogo';
+        badgeStatusValidadeEl.classList.add('atencao');
+        barraPreenchimentoEl.classList.add('atencao');
+        textoRestantesEl.textContent = `Este é o último concurso válido (#${CONCURSO_LIMITE})!`;
+        subtextoValidadeEl.textContent = 'Providencie a renovação para o próximo sorteio.';
+    } else {
+        painelValidadeEl.classList.add('vencido');
+        badgeStatusValidadeEl.textContent = 'Vencido';
+        badgeStatusValidadeEl.classList.add('expirado');
+        barraPreenchimentoEl.classList.add('expirado');
+        textoRestantesEl.textContent = `Jogo vencido há ${Math.abs(restantes)} ${Math.abs(restantes) === 1 ? 'concurso' : 'concursos'}!`;
+        subtextoValidadeEl.textContent = `Era válido até #${CONCURSO_LIMITE} • Último sorteio: #${concursoAtual}`;
+    }
+}
+
+function processarConferencia() {
+    if (!ultimoResultado) return;
+
+    infoConcursoEl.textContent = `Concurso #${ultimoResultado.concurso}`;
+    infoDataEl.textContent = `Sorteio: ${ultimoResultado.data}`;
+
+    atualizarPainelValidade(ultimoResultado.concurso);
+
+    listaSorteadasEl.innerHTML = '';
+    let acertos = 0;
+
+    ultimoResultado.dezenas.forEach(num => {
+        const bola = document.createElement('span');
+        bola.className = 'bola';
+        bola.textContent = formatarDezena(num);
+
+        if (JOGO_FIXO.includes(num)) {
+            bola.classList.add('acerto');
+            acertos++;
+        }
+
+        listaSorteadasEl.appendChild(bola);
+    });
+
+    totalAcertosEl.textContent = acertos;
+    const textoPremio = obterFaixaPremiacao(acertos);
+    const valorGanho = acertos >= 11 ? (ultimoResultado.premiacoes[acertos] || 0) : 0;
+
+    faixaPremiacaoEl.textContent = textoPremio;
+    valorPremioEl.textContent = formatarMoeda(valorGanho);
+
+    const premiado = acertos >= 11;
+    totalAcertosEl.classList.toggle('premiado', premiado);
+    faixaPremiacaoEl.classList.toggle('premiado', premiado);
+    valorPremioEl.classList.toggle('premiado', premiado);
+
+    if (premiado) {
+        registrarGanhoNoAcumulado(ultimoResultado.concurso, valorGanho);
+    }
+
+    painelResultadoEl.classList.remove('oculto');
+}
+
+function registrarGanhoNoAcumulado(numeroConcurso, valorGanho) {
+    const historico = obterHistoricoAcumulado();
+    if (!Object.prototype.hasOwnProperty.call(historico, numeroConcurso)) {
+        historico[numeroConcurso] = valorGanho;
+        localStorage.setItem(STORAGE_ACUMULADO_KEY, JSON.stringify(historico));
+        atualizarPainelAcumulado();
+    }
+}
+
+function obterHistoricoAcumulado() {
+    try {
+        const salvo = localStorage.getItem(STORAGE_ACUMULADO_KEY);
+        const historicoLocal = salvo ? JSON.parse(salvo) : {};
+        return { ...HISTORICO_INICIAL, ...historicoLocal };
+    } catch (e) {
+        return { ...HISTORICO_INICIAL };
+    }
+}
+
+function atualizarPainelAcumulado() {
+    const historico = obterHistoricoAcumulado();
+    const valores = Object.values(historico);
+    const total = valores.reduce((soma, val) => soma + Number(val || 0), 0);
+    const qtd = valores.length;
+
+    valorAcumuladoEl.textContent = formatarMoeda(total);
+    qtdConcursosGanhosEl.textContent = qtd === 1
+        ? '1 concurso premiado'
+        : `${qtd} concursos premiados`;
+}
+
+function obterFaixaPremiacao(acertos) {
+    switch (acertos) {
+        case 15: return '15 acertos (Prêmio Principal)';
+        case 14: return '14 acertos';
+        case 13: return '13 acertos';
+        case 12: return '12 acertos';
+        case 11: return '11 acertos';
+        default: return 'Sem premiação';
+    }
+}
+
+function mostrarAlerta(mensagem) {
+    alertaEl.textContent = mensagem;
+    alertaEl.classList.remove('oculto');
+}
+
+function ocultarAlerta() {
+    alertaEl.classList.add('oculto');
+    alertaEl.textContent = '';
+}

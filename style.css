@@ -61,7 +61,6 @@ header h1 {
     border: 1px solid #e2e8f0;
 }
 
-/* Painel de Validade */
 .validade-card {
     display: flex;
     flex-direction: column;
@@ -149,7 +148,6 @@ header h1 {
     background-color: var(--cor-erro);
 }
 
-/* Grade 5x5 */
 .grid-dezenas {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -238,7 +236,6 @@ header h1 {
     display: none !important;
 }
 
-/* Painel de Resultados */
 .resultado-header {
     display: flex;
     justify-content: space-between;
@@ -336,7 +333,6 @@ header h1 {
     color: var(--cor-acerto) !important;
 }
 
-/* Painel Acumulado */
 .acumulado-card {
     display: flex;
     justify-content: space-between;
