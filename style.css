@@ -4,12 +4,13 @@
     --texto-principal: #1e293b;
     --texto-secundario: #64748b;
     --borda: #cbd5e1;
-    
+
     --cor-selecionada: #7e22ce;
     --cor-acerto: #16a34a;
     --cor-primaria: #2563eb;
     --cor-primaria-hover: #1d4ed8;
     --cor-erro: #dc2626;
+    --cor-alerta: #d97706;
 }
 
 * {
@@ -60,7 +61,95 @@ header h1 {
     border: 1px solid #e2e8f0;
 }
 
-/* Grade 5x5 para as 25 dezenas (somente leitura) */
+/* Painel de Validade */
+.validade-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-left: 5px solid var(--cor-primaria);
+}
+
+.validade-card.alerta-renovar {
+    border-left-color: var(--cor-alerta);
+    background-color: #fffbeb;
+}
+
+.validade-card.vencido {
+    border-left-color: var(--cor-erro);
+    background-color: #fef2f2;
+}
+
+.validade-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.badge-validade {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background-color: #e2e8f0;
+    color: var(--texto-principal);
+}
+
+.badge-validade.ok {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.badge-validade.atencao {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.badge-validade.expirado {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.validade-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.texto-restantes {
+    font-size: 1.15rem;
+    color: var(--texto-principal);
+}
+
+.subtexto-validade {
+    font-size: 0.85rem;
+    color: var(--texto-secundario);
+}
+
+.barra-progresso {
+    width: 100%;
+    height: 8px;
+    background-color: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.barra-preenchimento {
+    height: 100%;
+    background-color: var(--cor-primaria);
+    transition: width 0.4s ease, background-color 0.3s ease;
+}
+
+.barra-preenchimento.atencao {
+    background-color: var(--cor-alerta);
+}
+
+.barra-preenchimento.expirado {
+    background-color: var(--cor-erro);
+}
+
+/* Grade 5x5 */
 .grid-dezenas {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -83,14 +172,12 @@ header h1 {
     cursor: default;
 }
 
-/* Dezenas do jogo fixo */
 .dezena-item.selecionada {
     background-color: var(--cor-selecionada);
     border-color: var(--cor-selecionada);
     color: #ffffff;
 }
 
-/* Dezenas acertadas */
 .dezena-item.acertada {
     background-color: var(--cor-acerto) !important;
     border-color: var(--cor-acerto) !important;
@@ -99,7 +186,6 @@ header h1 {
     box-shadow: 0 2px 8px rgba(22, 163, 74, 0.35);
 }
 
-/* Botão principal */
 .acoes {
     display: flex;
 }
@@ -130,9 +216,15 @@ header h1 {
     background-color: var(--cor-primaria-hover);
 }
 
-/* Alertas */
+.status-atualizacao {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--texto-secundario);
+}
+
 .alerta {
-    margin-top: 14px;
+    margin-top: 12px;
     padding: 10px 12px;
     border-radius: 8px;
     font-size: 0.9rem;

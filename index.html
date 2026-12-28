@@ -13,6 +13,21 @@
             <p class="subtitle">Jogo fixo do mês (15 dezenas)</p>
         </header>
 
+        <!-- Painel de Validade / Contagem para Renovação -->
+        <section id="painel-validade" class="card validade-card">
+            <div class="validade-topo">
+                <span class="label-destaque">Validade do Jogo (até #3875)</span>
+                <span id="badge-status-validade" class="badge-validade">Aguardando...</span>
+            </div>
+            <div class="validade-info">
+                <strong id="texto-restantes" class="texto-restantes">Consultando concurso atual...</strong>
+                <span id="subtexto-validade" class="subtexto-validade">Concurso limite: 3875</span>
+            </div>
+            <div class="barra-progresso">
+                <div id="barra-preenchimento" class="barra-preenchimento" style="width: 0%;"></div>
+            </div>
+        </section>
+
         <!-- Grade das 25 dezenas (bloqueada para edição) -->
         <section class="card">
             <div id="grade-dezenas" class="grid-dezenas" aria-label="Grade de dezenas fixas da Lotofácil">
@@ -21,10 +36,11 @@
 
             <div class="acoes">
                 <button id="btn-buscar" class="btn btn-primario" type="button">
-                    Buscar Último Resultado
+                    Atualizar Resultado Agora
                 </button>
             </div>
-            
+
+            <p id="status-atualizacao" class="status-atualizacao"></p>
             <p id="mensagem-alerta" class="alerta oculto" role="alert"></p>
         </section>
 
